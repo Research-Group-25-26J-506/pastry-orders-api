@@ -1,0 +1,24 @@
+# PaaStry-mini onboarding config. The platform reads this to build + deploy the service.
+service: pastry-orders-api
+group: pastry-plus
+repo: https://github.com/Research-Group-25-26J-506/pastry-orders-api
+environments: [dev, qa]        # provision here; promote dev -> qa
+
+deployment:
+  type: service
+  port: 8080
+  cpu: "256"
+  memory: "512"
+  healthCheckPath: /health
+
+infrastructure:
+  vpc: default                 # resolves to the platform VPC
+  subnets: private
+  alb:
+    attach: true
+    path: /orders/*            # reachable at https://<platform>/orders/*
+  logs:
+    destination: s3            # forwarded to the platform logs bucket (also in CloudWatch)
+
+build:
+  dockerfile: ./Dockerfile
